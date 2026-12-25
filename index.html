@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Merry Grinchmas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Luckiest+Guy&display=swap">
+<style>
+:root{--lime:#b8f23c;--deep:#0b2f10;--red:#e8362f;--cream:#fffbe8;--ink:#f4ffe0;--dim:#b9d89a;--pink:#ff8a80}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:18px/1.5 Fredoka,"Trebuchet MS",sans-serif;min-height:100vh;
+background:linear-gradient(rgba(40,130,45,.5),rgba(5,35,12,.8)),url(images/grinchbackground.jpg) center/cover fixed #0b2f10}
+h1,h2,h3{font-family:"Luckiest Guy",Impact,sans-serif;font-weight:400;letter-spacing:.02em;margin:0;line-height:1.1;color:var(--lime);text-shadow:3px 3px 0 var(--deep)}
+h1{font-size:clamp(34px,10vw,62px)}h2{font-size:clamp(24px,7vw,36px)}h3{font-size:22px;margin-top:20px}
+main{position:relative;z-index:1;width:min(760px,calc(100% - 24px));margin:14px auto 76px;padding:22px 18px;background:rgba(8,38,13,.84);border:4px solid var(--lime);border-radius:26px;box-shadow:0 8px 0 var(--deep)}
+.screen{display:none}.screen.on{display:block}
+p{margin:.6em 0;max-width:62ch}
+.say{background:rgba(255,251,232,.1);border-left:6px solid var(--lime);border-radius:0 14px 14px 0;padding:4px 14px;margin:16px 0}
+.dim{color:var(--dim)}.tag{color:var(--lime)}.bad{color:var(--pink)}
+button,input{font:inherit}
+button{background:var(--red);color:#fff;border:3px solid var(--deep);border-radius:14px;padding:12px 18px;font-weight:600;cursor:pointer;min-height:48px;box-shadow:0 4px 0 var(--deep)}
+button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+button:disabled{background:#3a5a3a;color:#8aa88a;box-shadow:none;cursor:not-allowed}
+button.ghost{background:var(--lime);color:var(--deep)}
+input[type=text]{width:100%;background:var(--cream);color:var(--deep);border:3px solid var(--lime);border-radius:12px;padding:12px;font-weight:600;font-size:19px;letter-spacing:.06em;text-transform:uppercase}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cards{display:grid;gap:14px;margin:18px 0}
+@media(min-width:620px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:rgba(255,251,232,.1);color:var(--ink);border:3px solid var(--lime);border-radius:20px;padding:16px 12px}
+.card:hover{background:rgba(184,242,60,.2);filter:none}
+.ava{width:104px;height:104px;border-radius:50%;border:4px solid var(--lime);background:var(--cream);object-fit:cover;display:grid;place-items:center;font:36px "Luckiest Guy",sans-serif;color:var(--deep);overflow:hidden}
+.card b{font:400 21px "Luckiest Guy",sans-serif;color:var(--lime);text-shadow:2px 2px 0 var(--deep)}
+.stats{font-size:15px;color:var(--dim);line-height:1.4}.stats span{color:var(--pink)}
+.rounds{display:grid;gap:10px;margin-top:10px}
+.rounds button{display:flex;justify-content:space-between;text-align:left;background:rgba(255,251,232,.12);color:var(--ink);border-color:var(--lime)}
+.rounds button:disabled{opacity:.55}
+.spots li{margin:10px 0}
+.back{margin-bottom:16px}
+.q{display:block;width:100%;text-align:left;background:var(--cream);color:var(--deep);margin:10px 0;font-weight:500}
+.msg{min-height:1.6em;margin-top:12px}
+.reveal{border:3px dashed var(--lime);border-radius:16px;padding:16px;margin-top:18px;background:rgba(184,242,60,.15)}
+.cut{display:block;max-width:100%;height:auto;margin:10px auto;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.pic{display:block;width:100%;max-width:300px;margin:12px auto;border-radius:18px;border:4px solid var(--lime);object-fit:cover}
+.hero{display:grid;gap:12px;align-items:center}
+@media(min-width:620px){.hero{grid-template-columns:1.4fr 1fr}}
+.hero .cut{max-height:260px}
+.face{position:relative;max-width:520px;margin:12px auto;border-radius:18px;overflow:hidden;border:4px solid var(--lime);line-height:0;cursor:pointer}
+.face img{width:100%;height:auto}
+.hot{position:absolute;left:44%;top:44%;width:12%;height:16%;min-height:0;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none}
+.hot:active{transform:none}
+.hud{display:flex;justify-content:space-between;max-width:420px;margin:14px auto 10px;font:22px "Luckiest Guy",sans-serif;color:var(--lime);text-shadow:2px 2px 0 var(--deep)}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:0 auto 16px}
+.hole{position:relative;aspect-ratio:1;min-height:0;padding:0;overflow:hidden;border-radius:50%;border:4px solid var(--deep);background:radial-gradient(#041006,#0b2f10);box-shadow:inset 0 6px 14px rgba(0,0,0,.7);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.hole:hover{filter:none}.hole:active{transform:none}
+.hole.hit{border-color:var(--lime)}.hole.miss{border-color:#ff3b3b}
+.tgt,.hole .ava{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;font-size:32px;pointer-events:none;animation:pop .15s ease-out}
+@keyframes pop{from{transform:translateY(80%)}to{transform:none}}
+.pts{position:absolute;inset:0;display:grid;place-items:center;font:30px "Luckiest Guy",sans-serif;pointer-events:none}
+#wGo{display:block;margin:0 auto}
+.tiles{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:14px auto;border:4px solid var(--lime);border-radius:16px;overflow:hidden;background:#041006}
+.tile{position:absolute;width:33.334%;height:33.334%;padding:0;min-height:0;border:2px solid var(--deep);border-radius:6px;box-shadow:none;background-color:#0b2f10;background-image:url(images/grinch2.jpg);background-size:533.33% 300%;background-origin:border-box;transition:left .15s,top .15s,opacity .4s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tile:hover{filter:none}.tile:active{transform:none;box-shadow:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button.on{background:var(--red);color:#fff}
+.tq{background:rgba(255,251,232,.08);border:3px solid var(--lime);border-radius:16px;padding:6px 14px 14px;margin:12px 0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts .q{width:auto;margin:0;text-align:center}
+.ltr{font:46px "Luckiest Guy",sans-serif;color:var(--lime);text-shadow:3px 3px 0 var(--deep)}
+.lets{display:flex;gap:6px;flex-wrap:wrap}
+.slot{width:36px;height:46px;display:grid;place-items:center;border:3px solid var(--lime);border-radius:10px;background:rgba(255,251,232,.1);font:26px "Luckiest Guy",sans-serif;color:var(--lime)}
+.dials{display:grid;gap:12px;margin:14px 0}
+@media(min-width:620px){.dials{grid-template-columns:repeat(3,1fr)}}
+.dial{display:flex;flex-direction:column;gap:8px;text-align:center;background:rgba(255,251,232,.08);border:3px solid var(--lime);border-radius:16px;padding:10px 14px 14px}
+.dial p{margin:0 auto;flex:1}
+.dial button{min-height:44px;padding:4px 14px}
+.num{width:100%;background:var(--cream);color:var(--deep);border:3px solid var(--lime);border-radius:12px;padding:6px;font:42px "Luckiest Guy",sans-serif;text-align:center;-moz-appearance:textfield}
+.num::-webkit-inner-spin-button,.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#vault{transition:transform .15s}
+.clock{font:clamp(32px,10vw,64px) "Luckiest Guy",sans-serif;color:var(--lime);text-shadow:3px 3px 0 var(--deep);margin:18px 0}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.flash{animation:fl .9s}@keyframes fl{0%{box-shadow:inset 0 0 0 100vmax rgba(184,242,60,.85)}100%{box-shadow:inset 0 0 0 100vmax rgba(184,242,60,0)}}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+footer{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:8px 16px;background:var(--deep);border-top:3px solid var(--lime);font-size:13px;color:var(--dim);display:flex;justify-content:space-between;align-items:center}
+footer label{cursor:pointer}footer a{color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.shake,.flash,.tgt,.hole .ava{animation:none}.tile{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<main>
+
+<!-- GATE -->
+<section id="gate" class="screen">
+  <h1>VAULT SEALED</h1>
+  <img class="pic" src="images/grinch8.jpg" alt="The Grinch running off with a sack of stolen presents">
+  <div class="say"><p>Nice try. My portal opens on Christmas morning. Until then I’m guarding your presents. Go to sleep.</p></div>
+  <div class="clock" id="clock" aria-live="off"></div>
+  <p class="dim">This page opens by itself when the countdown ends.</p>
+</section>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <h1>MERRY GRINCHMAS</h1>
+  <h2 style="margin-top:6px;color:#ff6b5e">The Re-Stolen Christmas</h2>
+  <div class="say">
+    <p>Remember last year, when I hijacked your little group chat? Honestly, iconic. Best Christmas I’ve ever had.</p>
+    <p>So this year I upgraded. I’ve seized your presents. Three suspects. One house. Good luck.</p>
+  </div>
+  <img class="cut" src="images/grinch6.jpg" alt="The Grinch tossing a bauble to Max the dog" style="max-height:270px">
+  <h3>Pick your avatar</h3>
+  <div class="cards" id="cards"></div>
+  <h3>Missions</h3>
+  <div class="rounds" id="rounds"></div>
+</section>
+
+<!-- KID CHANNEL -->
+<section id="kid" class="screen">
+  <button class="ghost back" data-go="home">Back to suspects</button>
+  <div id="kidBody"></div>
+</section>
+
+<!-- ROUND 1 -->
+<section id="r1" class="screen">
+  <button class="ghost back" data-go="home">Back</button>
+  <h2>Round 1: Alibi Check</h2>
+  <div class="hero"><div class="say"><p id="r1Text"></p></div><img class="cut" src="images/grinch.jpg" alt="The Grinch gesturing with a sly smile"></div>
+  <input id="r1In" type="text" placeholder="WORD-WORD-WORD" autocomplete="off" aria-label="Combined code">
+  <p class="dim">Each of you holds one piece. Shout across the room, then type all three.</p>
+  <button id="r1Go">Unlock cache</button>
+  <div class="msg" id="r1Msg" aria-live="polite"></div>
+  <div class="reveal" id="r1Rev" hidden></div>
+</section>
+
+<!-- ROUND 2 -->
+<section id="r2" class="screen">
+  <button class="ghost back" data-go="home">Back</button>
+  <h2>Round 2: Whack-a-Grinch</h2>
+  <div class="say"><p id="r2Text"></p></div>
+  <div class="hud"><span>Score <b id="wScore">0</b> / <b id="wTarget"></b></span><span>Time <b id="wTime"></b></span></div>
+  <div class="wgrid" id="wGrid"></div>
+  <button id="wGo">Start</button>
+  <div class="msg" id="r2Msg" aria-live="polite"></div>
+</section>
+
+<!-- ROUND 3: SLIDING PUZZLE -->
+<section id="pz" class="screen">
+  <button class="ghost back" data-go="home">Back</button>
+  <h2>Round 3: Rebuild the Grinch</h2>
+  <div class="say"><p id="pzText"></p></div>
+  <div class="tiles" id="pzBoard"></div>
+  <div style="text-align:center"><button class="ghost" id="pzShuffle">Shuffle again</button></div>
+  <div class="reveal" id="pzQ" hidden>
+    <p id="pzQText"></p>
+    <div id="pzForm">
+      <input id="pzIn" type="text" placeholder="Type your answer" autocomplete="off" aria-label="Your answer">
+      <button id="pzGo" style="margin-top:10px">Answer</button>
+    </div>
+    <div class="msg" id="pzMsg" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ROUND 4: FAMILY TRIVIA -->
+<section id="tv" class="screen">
+  <button class="ghost back" data-go="home">Back</button>
+  <h2>Round 4: Family Trivia</h2>
+  <div class="say"><p id="tvText"></p></div>
+  <div class="tabs" id="tvTabs"></div>
+  <div id="tvBody"></div>
+  <div class="msg" id="tvMsg" aria-live="polite"></div>
+  <h3>Letters found</h3>
+  <div class="lets" id="tvLetters"></div>
+  <div class="reveal" id="tvFinal" hidden>
+    <p id="tvFinalText"></p>
+    <input id="tvIn" type="text" maxlength="12" placeholder="Type the secret place" autocomplete="off" aria-label="Secret word">
+    <button id="tvGo" style="margin-top:10px">Check</button>
+    <div class="msg" id="tvFMsg" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ROUND 5: NUMBER LOCK -->
+<section id="nl" class="screen">
+  <button class="ghost back" data-go="home">Back</button>
+  <h2>Round 5: Number Lock</h2>
+  <div class="say"><p id="nlText"></p></div>
+  <div class="dials" id="nlDials"></div>
+  <button id="nlGo">Open the lock</button>
+  <div class="msg" id="nlMsg" aria-live="polite"></div>
+</section>
+
+<!-- ROUND 6: THE VAULT -->
+<section id="r3" class="screen">
+  <button class="ghost back" data-go="home">Back</button>
+  <h2>Round 6: The Vault</h2>
+  <div class="face" id="grinch"><img src="images/grinch2.jpg" alt="The Grinch glaring at you"><button id="nose" class="hot" aria-label="The Grinch’s nose"></button></div>
+  <div class="say"><p>99% complete. Did you really think I’d put the “UNLOCK VAULT” button on the main page? Amateurs.</p><p id="r3Clue"></p></div>
+  <button id="vault">UNLOCK VAULT</button>
+  <div class="msg bad" id="r3Msg" aria-live="polite"></div>
+  <p class="dim" id="r3Hint" hidden></p>
+  <div class="reveal" id="r3Rev" hidden></div>
+  <img class="cut" id="r3Pic" src="images/grinch7.jpg" alt="Merry Grinchmas" style="max-height:380px;width:auto;border-radius:16px" hidden>
+</section>
+
+</main>
+<footer>
+  <span>Merry Grinchmas</span>
+  <span><label><input type="checkbox" id="mute"> mute</label> &nbsp; <a href="#" id="reset">reset progress</a></span>
+</footer>
+
+<script>
+/* ============ EDIT EVERYTHING IN THIS BLOCK ============ */
+const CONFIG = {
+  kids: [
+    { id:"k1", name:"Rey", img:"avatars/rey.jpg",
+      stats:{ threat:"Toxic (see bedroom)", weakness:"Nail polish", role:"Minister of Mess" },
+      roast:"Queen of nails and makeup. Ruler of the smelliest bedroom in the county. Even I live in a cave and I wouldn’t go in there.",
+      spots:["Where the healthy things you pretend to like sit in a pile, I hid something under the pile. Don’t eat the evidence.","Warm and blue, it hangs by the door. It has no sleeves for my secret, only a pocket for your sweets and tissues."], code:"SLUDGE" },
+    { id:"k2", name:"TD", img:"avatars/td.jpg",
+      stats:{ threat:"Horizontal", weakness:"Sleep. Always sleep.", role:"Head of Napping and Complaining" },
+      roast:"Professional sleeper. Moans about everything, then naps to recover from the moaning. I’ve met rocks with more get-up-and-go.",
+      spots:["I stole the thing that lets you scroll all day. It blinks and never sleeps (unlike you). Look behind the blinking box.","Knives, forks, spoons, all lined up neat. Slide it open and look for sticky tape. Mind your fingers."], code:"404" },
+    { id:"k3", name:"Ollie", img:"avatars/ollie.jpg",
+      stats:{ threat:"Dangerously cheerful", weakness:"Chicken (says he hates it)", role:"Chief Morale Officer" },
+      roast:"So kind. So gentle. So suspiciously fine with everything. It’s disturbing. Yet every meal gets a moan, and you “don’t even like chicken”. Liar.",
+      spots:["Not a sock, not a shoe, but it keeps your toes dry in the snow. By the door, I stuffed a secret down in the toe.","Where crumbs and lost coins go to hide, lift the soft seat and look inside."], code:"ONION" }
+  ],
+  r1Intro: "I hid decoy tags around the house. Each of you has two riddles. One leads to a real tag, one leads to a decoy. None of your words work alone. Combine all three.",
+  r1Reveal: "RATION CACHE #1 UNLOCKED. Find the box with a lid where loaves go to get stale. It lives in the kitchen. Try not to leave crumbs.",
+  r2Intro: "Think you’re quick? Whack {target} Grinches in {seconds} seconds. But tap one of your own faces and you lose {penalty} points. I’d say good luck, but I wouldn’t mean it.",
+  whackTarget: 25,      // Grinches needed to win
+  whackSeconds: 30,     // time limit
+  whackPenalty: 5,      // points lost for tapping a child
+  whackKidChance: 0.3,  // chance a pop-up is a child (0 to 1)
+  whackLife: 1000,      // milliseconds each pop-up stays
+  pzIntro: "Time to rebuild my handsome face. Slide the tiles until the picture is whole. Then I’ll ask you something only a true Grinch fan knows.",
+  pzQuestion: "Where is the Grinch’s cave located?",
+  pzAnswers: ["mount crumpit", "mt crumpit"],   // lower case, capitals and punctuation are ignored
+  triviaIntro: "Three questions each. Every right answer shows a letter. Put all nine letters together and unscramble them to spell the place I’m stealing Christmas from.",
+  triviaOptions: ["Rey", "TD", "Ollie", "Dad", "Mum"],
+  triviaWord: "WHOVILLE!",
+  triviaLock: 5,        // seconds a question is locked after a wrong answer
+  lockIntro: "Almost there. Count three things around the house, then dial the numbers in this order to open my lock.",
+  lock: [   // clue = what they have to count, n = the right number (0 to 99)
+    { clue:"Every step you climb to bed, I’ve counted.", n:12 },
+    { clue:"Your faces grin at me from all around. How many photos of yourselves can you count in the living room?", n:17 },
+    { clue:"How many legs in the dining room?", n:28 }
+  ],
+  // One list per child, in the same order as the kids above. a = correct answer, letter = what it reveals.
+  trivia: [
+    [ { q:"Something has gone missing, as things do in this dump of a house. Who always knows exactly where it is without even standing up? Witchcraft, I say.", a:"Mum", letter:"L" },
+      { q:"Who asks “What did you just say?” three times in a row while staring right at you? I wasn’t even whispering.", a:"Dad", letter:"W" },
+      { q:"Who is the kindest in this family? I find it nauseating.", a:"Ollie", letter:"I" } ],
+    [ { q:"Who has the sharpest comeback when someone tries to act clever? I’m almost jealous.", a:"TD", letter:"E" },
+      { q:"Who spends the most time sitting and scrolling on their phone? Even I’m not that lazy.", a:"Mum", letter:"!" },
+      { q:"Who is most likely to lose something that is literally in their hand or on top of their head? Glorious.", a:"Dad", letter:"L" } ],
+    [ { q:"Who snores the loudest? I can hear it from my cave.", a:"Mum", letter:"O" },
+      { q:"Who says “We don’t need to leave yet, we have loads of time” and then leaves twenty minutes late? Amateur.", a:"TD", letter:"V" },
+      { q:"Who has the smelliest room? Even my cave smells better.", a:"Rey", letter:"H" } ]
+  ],
+  // Site stays sealed until this moment (device clock). Format: YYYY-MM-DDTHH:MM:SS
+  // Add ?preview to the web address to bypass the lock while testing.
+  opensAt: "2026-12-25T16:00:00",
+  noseTaps: 5,
+  r3Clue: "There is no button. The way in belongs to the one part of me that always nose what’s coming. Nobody ever gives it any attention. Be persistent.",
+  r3Hint: "Look at my face. It isn’t a button, but it still wants a poke. Then another. Keep going.",
+  r3HintAfterSeconds: 95,
+  finalReveal: "OVERRIDE ACCEPTED. The main haul sleeps where the spare room keeps its clothes, up high where short Grinches can’t reach. Merry Christmas, you clever lot."
+};
+/* ================== END OF EDIT BLOCK ================== */
+
+const $ = s => document.querySelector(s);
+const KEY = "grinchos-xmas26";
+let S = { r1:false, r2:false, pz:false, tq:Array(9).fill(false), tr:false, nl:false, r3:false };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch(e){}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+  window.scrollTo(0,0);
+  if (id !== "r2") wStop();
+  if (id === "home") renderHome();
+  if (id === "r3") startHintTimer();
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-go]");
+  if (b) show(b.dataset.go);
+});
+
+function avatar(k){
+  const img = new Image();
+  img.className = "ava"; img.alt = k.name + " avatar"; img.src = k.img;
+  img.onerror = () => {
+    const d = document.createElement("div");
+    d.className = "ava"; d.textContent = k.name.replace(/[^A-Z]/gi,"").slice(0,1) || "?";
+    img.replaceWith(d);
+  };
+  return img;
+}
+
+function renderHome(){
+  const cards = $("#cards"); cards.innerHTML = "";
+  CONFIG.kids.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "card";
+    b.setAttribute("aria-label", "Open " + k.name + " channel");
+    b.appendChild(avatar(k));
+    b.insertAdjacentHTML("beforeend",
+      `<b>${esc(k.name)}</b><div class="stats">Threat level: <span>${esc(k.stats.threat)}</span><br>Known weakness: ${esc(k.stats.weakness)}<br>Role: ${esc(k.stats.role)}</div>`);
+    b.onclick = () => openKid(k);
+    cards.appendChild(b);
+  });
+  const r = $("#rounds"); r.innerHTML = "";
+  [["r1","Round 1: Alibi Check",true,S.r1],["r2","Round 2: Whack-a-Grinch",S.r1,S.r2],["pz","Round 3: Rebuild the Grinch",S.r2,S.pz],["tv","Round 4: Family Trivia",S.pz,S.tr],["nl","Round 5: Number Lock",S.tr,S.nl],["r3","Round 6: The Vault",S.nl,S.r3]]
+  .forEach(([id,label,open,done]) => {
+    const b = document.createElement("button");
+    b.disabled = !open;
+    b.innerHTML = `<span>${label}</span><span class="${done?"tag":"dim"}">${done?"DONE":open?"OPEN":"LOCKED"}</span>`;
+    b.onclick = () => show(id);
+    r.appendChild(b);
+  });
+}
+
+function openKid(k){
+  const body = $("#kidBody");
+  body.innerHTML = "";
+  const head = document.createElement("div");
+  head.style.cssText = "display:flex;gap:16px;align-items:center";
+  head.appendChild(avatar(k));
+  head.insertAdjacentHTML("beforeend", `<h2>${esc(k.name)} CHANNEL</h2>`);
+  body.appendChild(head);
+  body.insertAdjacentHTML("beforeend",
+    `<img class="cut" src="images/grinch5.jpg" alt="The Grinch in a stripy scarf" style="float:right;height:200px;width:auto;margin:0 0 8px 12px"><div class="say"><p>Welcome, ${esc(k.name)}. I hid two decoy tags with <span class="bad">your</span> name on them. Only one is real. The word on it is useless alone.</p></div>
+     <p>${esc(k.roast)}</p>
+     <h3>Decode these clues</h3>
+     <ol class="spots">${k.spots.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+     <p class="dim">Found the word? Keep it secret. Then team up for Round 1.</p><div style="clear:both"></div>`);
+  show("kid");
+}
+
+/* Round 1 */
+$("#r1Text").textContent = CONFIG.r1Intro;
+const norm = s => s.toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean).sort().join("|");
+function r1Check(){
+  const ok = norm($("#r1In").value) === norm(CONFIG.kids.map(k => k.code).join(" "));
+  const m = $("#r1Msg");
+  if (ok){
+    S.r1 = true; save(); m.textContent = ""; sfx.ok();
+    const rev = $("#r1Rev"); rev.hidden = false; rev.textContent = CONFIG.r1Reveal;
+    document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake"; m.textContent = "Wrong. Did one of you copy the decoy? Pathetic.";
+    setTimeout(()=>m.classList.remove("shake"),400);
+  }
+}
+$("#r1Go").onclick = r1Check;
+$("#r1In").addEventListener("keydown", e => { if (e.key === "Enter") r1Check(); });
+if (S.r1){ const rev = $("#r1Rev"); rev.hidden = false; rev.textContent = CONFIG.r1Reveal; }
+
+/* Round 2: Whack-a-Grinch */
+const W = { on:false, score:0, t:CONFIG.whackSeconds, tm:null, sp:null };
+const holes = [];
+const GRINCHES = [["images/grinch2.jpg","50% 50%"],["images/grinch3.jpg","50% 28%"]];
+$("#r2Text").textContent = CONFIG.r2Intro.replace(/\{(\w+)\}/g, (m,k) => ({ target:CONFIG.whackTarget, seconds:CONFIG.whackSeconds, penalty:CONFIG.whackPenalty })[k] ?? m);
+$("#wTarget").textContent = CONFIG.whackTarget;
+for (let i = 0; i < 9; i++){
+  const h = document.createElement("button");
+  h.className = "hole"; h.setAttribute("aria-label", "Hole " + (i+1));
+  h.addEventListener("pointerdown", e => { e.preventDefault(); wHit(h); });
+  h.addEventListener("click", e => { if (e.detail === 0) wHit(h); });
+  $("#wGrid").appendChild(h); holes.push(h);
+}
+function wDraw(){ $("#wScore").textContent = W.score; $("#wTime").textContent = W.t; }
+function wClear(h){ clearTimeout(h._to); h.innerHTML = ""; delete h.dataset.busy; delete h.dataset.kind; }
+function wSpawn(){
+  if (!W.on) return;
+  const free = holes.filter(h => !h.dataset.busy);
+  if (free.length){
+    const h = free[(Math.random()*free.length)|0], isKid = Math.random() < CONFIG.whackKidChance;
+    let el;
+    if (isKid) el = avatar(CONFIG.kids[(Math.random()*CONFIG.kids.length)|0]);
+    else { const g = GRINCHES[(Math.random()*GRINCHES.length)|0]; el = new Image(); el.src = g[0]; el.alt = ""; el.style.objectPosition = g[1]; }
+    el.classList.add("tgt");
+    h.innerHTML = ""; h.dataset.busy = "1"; h.dataset.kind = isKid ? "kid" : "grinch"; h.appendChild(el);
+    h._to = setTimeout(() => wClear(h), CONFIG.whackLife);
+  }
+  W.sp = setTimeout(wSpawn, Math.round(800 - 350*(1 - W.t/CONFIG.whackSeconds)));
+}
+function wHit(h){
+  if (!W.on || !h.dataset.busy) return;
+  const kid = h.dataset.kind === "kid";
+  W.score = kid ? Math.max(0, W.score - CONFIG.whackPenalty) : W.score + 1;
+  kid ? sfx.bad() : sfx.boing();
+  wClear(h);
+  h.innerHTML = `<span class="pts ${kid ? "bad" : "tag"}">${kid ? "-" + CONFIG.whackPenalty : "+1"}</span>`;
+  h.classList.add(kid ? "miss" : "hit");
+  setTimeout(() => { h.classList.remove("hit","miss"); if (!h.dataset.busy) h.innerHTML = ""; }, 300);
+  wDraw();
+  if (W.score >= CONFIG.whackTarget) wEnd(true);
+}
+function wStop(){
+  if (!W.on) return;
+  W.on = false; clearInterval(W.tm); clearTimeout(W.sp); holes.forEach(wClear);
+  $("#wGo").disabled = false; $("#wGo").textContent = "Start";
+}
+function wEnd(won){
+  wStop();
+  const m = $("#r2Msg");
+  $("#wGo").textContent = "Play again";
+  if (won){
+    S.r2 = true; save(); sfx.win();
+    m.className = "msg tag"; m.textContent = "Fine. You whacked enough Grinches. Round 3 is open. You still won’t crack it.";
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake";
+    m.textContent = `Only ${W.score}! I needed ${CONFIG.whackTarget}. Pathetic. Try again.`;
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+}
+$("#wGo").onclick = () => {
+  if (W.on) return;
+  W.on = true; W.score = 0; W.t = CONFIG.whackSeconds; wDraw();
+  $("#wGo").disabled = true; $("#r2Msg").className = "msg"; $("#r2Msg").textContent = "";
+  W.tm = setInterval(() => { W.t--; wDraw(); if (W.t <= 0) wEnd(false); }, 1000);
+  wSpawn();
+};
+wDraw();
+if (S.r2) $("#r2Msg").textContent = "Round 3 is already open. Play again if you fancy it.";
+
+/* Round 3: Sliding puzzle */
+const PZ = { pos:[0,1,2,3,4,5,6,7,8], done:false };
+const pzTiles = [];
+$("#pzText").textContent = CONFIG.pzIntro;
+$("#pzQText").textContent = CONFIG.pzQuestion;
+for (let v = 0; v < 9; v++){
+  const t = document.createElement("button");
+  t.className = "tile"; t.setAttribute("aria-label", "Puzzle tile");
+  t.style.backgroundPosition = `${[26.92,50,73.08][v%3]}% ${Math.floor(v/3)*50}%`;
+  if (v === 8){ t.style.opacity = 0; t.tabIndex = -1; }
+  t.onclick = () => pzTap(v);
+  $("#pzBoard").appendChild(t); pzTiles.push(t);
+}
+function pzPlace(){
+  PZ.pos.forEach((slot, v) => { pzTiles[v].style.left = (slot%3)*33.333 + "%"; pzTiles[v].style.top = Math.floor(slot/3)*33.333 + "%"; });
+}
+function pzShuffle(){
+  PZ.pos = [0,1,2,3,4,5,6,7,8]; PZ.done = false; let last = -1;
+  for (let i = 0; i < 150; i++){
+    const e = PZ.pos[8];
+    const nb = [e-3, e+3, e%3 ? e-1 : -1, e%3 < 2 ? e+1 : -1].filter(x => x >= 0 && x < 9 && x !== last);
+    const sl = nb[(Math.random()*nb.length)|0], v = PZ.pos.indexOf(sl);
+    PZ.pos[v] = e; PZ.pos[8] = sl; last = e;
+  }
+  if (PZ.pos.every((sl, v) => sl === v)) return pzShuffle();
+  pzTiles[8].style.opacity = 0; pzPlace();
+}
+function pzTap(v){
+  if (PZ.done || v === 8) return;
+  const sl = PZ.pos[v], e = PZ.pos[8];
+  if (Math.abs(Math.floor(sl/3) - Math.floor(e/3)) + Math.abs(sl%3 - e%3) !== 1) return;
+  PZ.pos[v] = e; PZ.pos[8] = sl; tone(520, 0, .06, "square", .05); pzPlace();
+  if (PZ.pos.every((x, i) => x === i)){
+    PZ.done = true; pzTiles[8].style.opacity = 1; sfx.ok();
+    $("#pzQ").hidden = false; $("#pzShuffle").hidden = true;
+    setTimeout(() => $("#pzIn").focus(), 400);
+  }
+}
+const pzNorm = t => t.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+function pzAnswer(){
+  const m = $("#pzMsg");
+  if (CONFIG.pzAnswers.map(pzNorm).includes(pzNorm($("#pzIn").value))){
+    S.pz = true; save(); sfx.win();
+    m.className = "msg tag"; m.textContent = "Correct. Annoying. Round 4 is open.";
+    $("#pzForm").hidden = true;
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake"; m.textContent = "Wrong. Even the dog knows where I live.";
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+}
+$("#pzGo").onclick = pzAnswer;
+$("#pzIn").addEventListener("keydown", e => { if (e.key === "Enter") pzAnswer(); });
+$("#pzShuffle").onclick = () => { if (!PZ.done) pzShuffle(); };
+if (S.pz){
+  PZ.done = true; pzPlace(); pzTiles[8].style.opacity = 1;
+  $("#pzQ").hidden = false; $("#pzShuffle").hidden = true; $("#pzForm").hidden = true;
+  $("#pzMsg").className = "msg tag"; $("#pzMsg").textContent = "Solved. Round 4 is open.";
+} else pzShuffle();
+
+/* Round 4: Family trivia */
+const TV = { k:0, lock:{}, t:null };
+const tvIdx = (k, i) => k*3 + i;
+const tvDoneKid = k => [0,1,2].every(i => S.tq[tvIdx(k,i)]);
+$("#tvText").textContent = CONFIG.triviaIntro;
+$("#tvFinalText").textContent = "All nine letters, in the right order. Type the secret place.";
+function renderTrivia(){
+  clearTimeout(TV.t);
+  const tabs = $("#tvTabs"), body = $("#tvBody"); tabs.innerHTML = ""; body.innerHTML = "";
+  CONFIG.kids.forEach((kid, k) => {
+    const b = document.createElement("button");
+    b.className = "ghost" + (k === TV.k ? " on" : "");
+    b.textContent = `${kid.name} ${[0,1,2].filter(i => S.tq[tvIdx(k,i)]).length}/3`;
+    b.onclick = () => { TV.k = k; renderTrivia(); };
+    tabs.appendChild(b);
+  });
+  let locked = false;
+  CONFIG.trivia[TV.k].forEach((q, i) => {
+    const idx = tvIdx(TV.k, i), card = document.createElement("div");
+    card.className = "tq";
+    card.insertAdjacentHTML("beforeend", `<p>${esc(q.q)}</p>`);
+    if (S.tq[idx]) card.insertAdjacentHTML("beforeend", `<div class="ltr">Letter: ${esc(q.letter)}</div>`);
+    else {
+      const left = Math.ceil(((TV.lock[idx] || 0) - Date.now())/1000), opts = document.createElement("div");
+      opts.className = "opts";
+      CONFIG.triviaOptions.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "q"; b.textContent = o; b.disabled = left > 0;
+        b.onclick = () => tvAnswer(idx, q, o);
+        opts.appendChild(b);
+      });
+      card.appendChild(opts);
+      if (left > 0){ locked = true; card.insertAdjacentHTML("beforeend", `<p class="bad">Locked for ${left}s. Think harder.</p>`); }
+    }
+    body.appendChild(card);
+  });
+  if (locked) TV.t = setTimeout(renderTrivia, 1000);
+  $("#tvLetters").innerHTML = S.tq.map((d, n) => `<div class="slot">${d ? esc(CONFIG.trivia[(n/3)|0][n%3].letter) : "?"}</div>`).join("");
+  $("#tvFinal").hidden = !(S.tr || [0,1,2].some(tvDoneKid));
+  if (S.tr){ $("#tvIn").hidden = true; $("#tvGo").hidden = true; $("#tvFMsg").className = "msg tag"; $("#tvFMsg").textContent = "Whoville. Solved. Round 5 is open."; }
+}
+const tvInsults = ["Wrong. Spectacularly wrong.","No. Did you even look at them?","Incorrect. I am delighted.","Even the dog knew that one."];
+function tvAnswer(idx, q, o){
+  if (o === q.a){
+    S.tq[idx] = true; save(); sfx.ok();
+    $("#tvMsg").className = "msg tag"; $("#tvMsg").textContent = "Correct. Annoying. Take your letter.";
+  } else {
+    sfx.bad(); TV.lock[idx] = Date.now() + CONFIG.triviaLock*1000;
+    $("#tvMsg").className = "msg bad"; $("#tvMsg").textContent = tvInsults[(Math.random()*tvInsults.length)|0];
+  }
+  renderTrivia();
+}
+function tvFinalCheck(){
+  const w = $("#tvIn").value.toUpperCase().replace(/[^A-Z!]/g, ""), m = $("#tvFMsg");
+  if (w === CONFIG.triviaWord || w === CONFIG.triviaWord.replace(/!/g, "")){
+    S.tr = true; save(); sfx.win(); renderTrivia();
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    sfx.bad(); m.className = "msg bad shake"; m.textContent = "Nope. Try rearranging them, genius.";
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+}
+$("#tvGo").onclick = tvFinalCheck;
+$("#tvIn").addEventListener("keydown", e => { if (e.key === "Enter") tvFinalCheck(); });
+renderTrivia();
+
+/* Round 5: Number lock */
+$("#nlText").textContent = CONFIG.lockIntro;
+const nlIn = [];
+CONFIG.lock.forEach((d, i) => {
+  const box = document.createElement("div"); box.className = "dial";
+  box.insertAdjacentHTML("beforeend", `<p>${esc(d.clue)}</p>`);
+  const up = document.createElement("button"), dn = document.createElement("button"), inp = document.createElement("input");
+  up.className = dn.className = "ghost"; up.textContent = "▲"; dn.textContent = "▼";
+  up.setAttribute("aria-label", "Up"); dn.setAttribute("aria-label", "Down");
+  inp.type = "number"; inp.className = "num"; inp.inputMode = "numeric"; inp.min = 0; inp.max = 99; inp.value = 0;
+  inp.setAttribute("aria-label", "Number " + (i+1));
+  const step = n => { inp.value = Math.max(0, Math.min(99, (parseInt(inp.value, 10) || 0) + n)); tone(600 + n*80, 0, .05, "square", .04); };
+  up.onclick = () => step(1); dn.onclick = () => step(-1);
+  box.append(up, inp, dn); $("#nlDials").appendChild(box); nlIn.push(inp);
+});
+function nlOpen(){
+  const m = $("#nlMsg");
+  S.nl = true; save(); sfx.win();
+  m.className = "msg tag"; m.textContent = "Click. The lock is open. Fine. The final round is yours.";
+  $("#nlGo").hidden = true; nlIn.forEach(i => i.disabled = true);
+}
+$("#nlGo").onclick = () => {
+  if (nlIn.every((inp, i) => parseInt(inp.value, 10) === CONFIG.lock[i].n)){
+    nlOpen();
+    document.body.classList.add("flash"); setTimeout(() => document.body.classList.remove("flash"), 900);
+  } else {
+    const m = $("#nlMsg"); sfx.bad(); m.className = "msg bad shake";
+    m.textContent = "Wrong combination. Count again. Properly.";
+    setTimeout(() => m.classList.remove("shake"), 400);
+  }
+};
+if (S.nl){
+  nlIn.forEach((inp, i) => { inp.value = CONFIG.lock[i].n; inp.disabled = true; });
+  $("#nlGo").hidden = true; $("#nlMsg").className = "msg tag"; $("#nlMsg").textContent = "The lock is open. The final round is yours.";
+}
+
+/* Round 3 */
+let taps = 0, hintTimer;
+$("#r3Clue").textContent = CONFIG.r3Clue;
+const rig = ["Nope. That button is decoration.","Still nothing. Try something sneakier.","I made this button unclickable on purpose.","Keep clicking. It is adorable."];
+let rigN = 0;
+function solved(){
+  if (S.r3 && !$("#r3Rev").hidden) return;
+  S.r3 = true; save(); sfx.win();
+  const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; $("#r3Pic").hidden = false;
+  $("#r3Msg").textContent = "";
+  document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),900);
+}
+$("#vault").onclick = () => {
+  const v = $("#vault");
+  v.style.transform = `translate(${(Math.random()*80-40)|0}px,${(Math.random()*30-15)|0}px)`;
+  sfx.bad(); $("#r3Msg").textContent = rig[rigN++ % rig.length];
+};
+$("#grinch").onclick = e => {
+  taps++;
+  const nose = e.target.closest("#nose");
+  if (!nose) { taps = 0; $("#r3Msg").textContent = "Keep your nose out."; return; }
+  sfx.boing(); $("#r3Msg").textContent = taps < CONFIG.noseTaps ? "Hey. Stop that." : "";
+  if (taps >= CONFIG.noseTaps) solved();
+};
+function startHintTimer(){
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => { const h = $("#r3Hint"); h.textContent = CONFIG.r3Hint; h.hidden = false; }, CONFIG.r3HintAfterSeconds*1000);
+}
+if (S.r3){ const rev = $("#r3Rev"); rev.hidden = false; rev.textContent = CONFIG.finalReveal; $("#r3Pic").hidden = false; }
+
+$("#reset").onclick = e => {
+  e.preventDefault();
+  if (confirm("Reset all progress on this device?")){ try { localStorage.removeItem(KEY); } catch(x){} location.reload(); }
+};
+/* Sound (synthesised, no files needed) */
+let ac, muted = false;
+function tone(f, start, dur, type, vol, slideTo){
+  if (muted) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + start;
+    o.type = type || "square"; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || .07, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur);
+  } catch(e){}
+}
+const sfx = {
+  ok(){ [523,659,784,1047].forEach((f,i) => tone(f, i*.1, .18)); },
+  win(){ [523,659,784,1047,784,1047,1319].forEach((f,i) => tone(f, i*.11, .22, "triangle", .1)); },
+  bad(){ tone(220, 0, .35, "sawtooth", .08, 70); },
+  boing(){ tone(300, 0, .2, "sine", .12, 700); }
+};
+$("#mute").onchange = e => { muted = e.target.checked; };
+
+/* Snow */
+(function(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("#snow"), x = c.getContext("2d");
+  let w, h, flakes = [];
+  function size(){ w = c.width = innerWidth; h = c.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  for (let i = 0; i < 70; i++) flakes.push({ x:Math.random()*innerWidth, y:Math.random()*innerHeight, r:Math.random()*2.4+.8, s:Math.random()*.8+.3, d:Math.random()*Math.PI*2 });
+  (function draw(){
+    x.clearRect(0,0,w,h); x.fillStyle = "rgba(233,245,220,.55)";
+    flakes.forEach(f => {
+      f.y += f.s; f.d += .01; f.x += Math.sin(f.d)*.4;
+      if (f.y > h){ f.y = -5; f.x = Math.random()*w; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill();
+    });
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* Christmas-morning gate */
+const opensAt = new Date(CONFIG.opensAt).getTime();
+const preview = /[?&]preview/.test(location.search);
+let gi;
+function gateTick(){
+  const ms = opensAt - Date.now();
+  if (ms <= 0){ clearInterval(gi); if ($("#gate").classList.contains("on")) show("home"); return; }
+  const t = Math.ceil(ms/1000), d = Math.floor(t/86400), h = Math.floor(t%86400/3600), m = Math.floor(t%3600/60), sec = t%60;
+  $("#clock").textContent = (d ? d + "d " : "") + [h,m,sec].map(n => String(n).padStart(2,"0")).join(":");
+}
+if (!preview && Date.now() < opensAt && !isNaN(opensAt)){ show("gate"); gi = setInterval(gateTick, 1000); gateTick(); }
+else renderHome();
+</script>
+</body>
+</html>
